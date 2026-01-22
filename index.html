@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARK STUDIO // root@security_node_v4</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="Agencia de ciberinteligencia, pentesting y arquitectura de seguridad ofensiva.">
+    <meta name="theme-color" content="#000000">
+    <style>
+        /* Estilos críticos integrados para asegurar el posicionamiento de la lluvia Matrix */
+        #matrix-background {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 40%; 
+            height: 100%;
+            z-index: -1; 
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1.2s ease-out, transform 1.2s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen selection:bg-[#ffffff] selection:text-[#000000] overflow-x-hidden">
+
+    <canvas id="matrix-background"></canvas>
+
+    <div id="preloader" class="fixed inset-0 bg-black z-[5000] flex flex-col justify-center items-center cursor-pointer">
+        <canvas id="rainCanvas" class="absolute inset-0 opacity-20"></canvas>
+        
+        <div id="ascii-container" class="bash-font relative z-10 text-white"></div>
+        
+        <div id="interaction-prompt" class="hidden text-center z-50 mt-10 relative">
+            <p class="bash-font text-white animate-pulse text-[11px] md:text-sm">
+                [root@darkstudio ~]# <span class="border border-white px-3 py-1">./init_security_protocol.sh --stealth</span>
+            </p>
+            <p class="text-[9px] mt-6 text-gray-500 uppercase tracking-[0.6em] bash-font">
+                Haga clic o presione ENTER para desencriptar el sistema
+            </p>
+        </div>
+    </div>
+
+    <div class="scanline"></div>
+
+    <div id="skill-modal" class="fixed inset-0 z-[3000] hidden flex items-center justify-center bg-black/95 backdrop-blur-md p-4 md:p-12">
+        <div class="border border-white bg-black w-full max-w-2xl p-6 md:p-12 relative shadow-[0_0_80px_rgba(255,255,255,0.05)]">
+            <div class="absolute top-0 left-10 -translate-y-1/2 bg-black px-4 bash-font text-[9px] text-gray-500 uppercase tracking-widest">
+                SEC.INFO_DUMP_STREAM
+            </div>
+            <button onclick="closeSkillModal()" class="absolute top-6 right-8 bash-font text-[10px] hover:line-through transition-all uppercase">
+                [ ESC_CLOSE_CONNECTION ]
+            </button>
+            
+            <div class="bash-font mt-6">
+                <h3 id="modal-title" class="text-xl md:text-3xl font-bold mb-8 uppercase underline decoration-1 underline-offset-4 tracking-tighter"></h3>
+                <div id="modal-content" class="text-gray-400 space-y-6 text-xs md:text-sm leading-relaxed text-justify">
+                </div>
+            </div>
+            
+            <div class="mt-12 pt-6 border-t border-white/5 bash-font text-[9px] text-gray-600 uppercase tracking-[0.4em]">
+                STATUS: ENCRYPTION_VERIFIED // [TOP_SECRET_CLEARANCE]
+            </div>
+        </div>
+    </div>
+
+    <div id="blog-view" class="fixed inset-0 z-[4000] hidden bg-black overflow-y-auto">
+        <div class="w-full min-h-screen px-6 md:px-32 py-12 md:py-24">
+            <nav class="mb-20 border-b border-white/10 pb-8 flex justify-between items-center">
+                <div class="bash-font text-[10px] md:text-xs text-gray-500 uppercase tracking-widest" id="blog-path-display">
+                    /root/logs/view_encrypted_file.sys
+                </div>
+                <button onclick="navigateHome()" class="bash-font text-[9px] border border-white px-4 py-2 hover:bg-white hover:text-black transition-all uppercase tracking-widest">
+                    [ CD .. / RETURN_TO_ROOT ]
+                </button>
+            </nav>
+            
+            <article class="max-w-5xl mx-auto">
+                <header class="mb-20">
+                    <div id="blog-meta-detailed" class="bash-font text-[9px] text-gray-600 mb-6 tracking-[0.6em] uppercase"></div>
+                    <h2 id="blog-title-detailed" class="text-4xl md:text-[6rem] font-bold uppercase leading-[0.85] tracking-tighter mb-12"></h2>
+                    <div class="h-[1px] w-24 bg-white/20"></div>
+                </header>
+                
+                <div id="blog-content-detailed" class="bash-font text-gray-400 text-sm md:text-lg leading-relaxed space-y-12">
+                </div>
+            </article>
+
+            <footer class="mt-48 py-20 border-t border-white/5 opacity-20 bash-font text-[9px] tracking-[0.8em] text-center uppercase">
+                End_of_Log // Security_Node_Archive_2026 // Dark_Studio
+            </footer>
+        </div>
+    </div>
+
+    <div id="home-view">
+        <main class="w-full px-6 md:px-16 py-10">
+            
+            <nav class="mb-24 border-b border-white/10 pb-10 flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
+                <div class="bash-font text-xs md:text-sm tracking-tighter">
+                    <span class="opacity-40">admin@darkstudio:</span><span class="text-white">~</span>$ nmap -sV -p- /targets/global
+                </div>
+                <div class="flex flex-wrap gap-10 text-[10px] uppercase tracking-[0.3em] font-bold bash-font items-center">
+                    <a href="#about" class="hover:text-gray-400 transition-colors">01. AGENCIA</a>
+                    <a href="#skills" class="hover:text-gray-400 transition-colors">02. ARSENAL</a>
+                    <a href="#projects" class="hover:text-gray-400 transition-colors">03. OPERACIONES</a>
+                    <a href="#blog" class="hover:text-gray-400 transition-colors">04. INTEL</a>
+                    <a href="#contact" class="bg-white text-black px-4 py-2 hover:invert transition-all">05. ENCRIPTAR</a>
+                    <button id="theme-toggle" class="theme-toggle-btn bash-font uppercase tracking-widest border border-white/30 px-3 py-1 hover:bg-white hover:text-black transition-all">
+                        [ MOD: LUZ/OSC ]
+                    </button>
+                </div>
+            </nav>
+
+            <header class="mb-72 mt-24 reveal">
+                <div class="bash-font text-gray-600 mb-4 text-xs md:text-sm uppercase tracking-widest">
+                    > ./execute_countermeasures --active --silent
+                </div>
+                <div class="flex flex-col md:flex-row items-start md:items-center gap-10 mb-14">
+                    <h1 class="text-6xl md:text-[10rem] font-bold tracking-tighter leading-[0.8]">
+                        DARK_STUDIO<br>
+                        <span class="typing-effect uppercase">CYBERSECURITY_</span>
+                    </h1>
+                    <div id="earth-container" class="w-[300px] h-[300px] hidden md:block flex-shrink-0"></div>
+                </div>
+
+                <p class="max-w-4xl text-gray-500 bash-font text-sm md:text-lg leading-relaxed text-justify">
+                    División de ciberinteligencia ofensiva y hardening de infraestructuras críticas. Especialistas en pruebas de penetración avanzadas, análisis forense digital y arquitectura de seguridad Zero Trust para entornos hostiles.
+                </p>
+            </header>
+
+            <section id="about" class="mb-72 w-full reveal">
+                <div class="bash-font text-gray-600 mb-6 tracking-tighter text-xs uppercase">> cat /etc/shadow/manifesto.enc</div>
+                
+                <div class="border border-white/10 bg-white/[0.01] p-10 md:p-24 relative overflow-hidden">
+                    <div class="grid lg:grid-cols-2 gap-24">
+                        <div class="space-y-14">
+                            <div>
+                                <h3 class="text-white font-bold mb-6 bash-font text-[11px] md:text-xs uppercase underline tracking-widest decoration-white/20 underline-offset-8">
+                                    [ 01. MISION_Y_PROTOCOLOS ]
+                                </h3>
+                                <div class="bash-font text-gray-400 text-sm md:text-base leading-relaxed space-y-8 text-justify">
+                                    <p><span class="text-white opacity-50">[#]</span> No solo escribimos código; lo rompemos. Nuestra misión es encontrar las vulnerabilidades antes que los adversarios, asegurando la continuidad del negocio en la era del ciber-crimen.</p>
+                                    <p><span class="text-white opacity-50">[#]</span> Nuestro ADN es la defensa ofensiva (Red Teaming). Simulamos vectores de ataque reales para fortalecer la resiliencia de los sistemas de la empresa madre Tech Company y sus clientes.</p>
+                                    <p><span class="text-white opacity-50">[#]</span> Implementamos criptografía post-cuántica y protocolos de comunicación segura. Desde la protección de endpoints hasta la seguridad en la nube, garantizamos confidencialidad absoluta.</p>
+                                    <p><span class="text-white opacity-50">[#]</span> Operamos bajo el estándar "Assume Breach". Diseñamos arquitecturas que limitan el movimiento lateral y aíslan las amenazas en tiempo real mediante trampas (honeypots) y segmentación lógica.</p>
+                                    <p><span class="text-white opacity-50">[#]</span> Auditoría forense profunda: Rastreamos la huella digital de incidentes pasados para cerrar brechas y recuperar activos comprometidos con precisión quirúrgica.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="relative">
+                            <div class="border border-white/20 p-4 grayscale bg-black flex flex-col h-full shadow-[15px_15px_0px_rgba(255,255,255,0.03)] group hover:shadow-none transition-all duration-1000">
+                                <div class="flex gap-3 mb-6 opacity-30">
+                                    <div class="w-2 h-2 rounded-full bg-red-500"></div>
+                                    <div class="w-2 h-2 rounded-full bg-white"></div>
+                                    <div class="w-2 h-2 rounded-full bg-white"></div>
+                                </div>
+                                <div class="flex-1 overflow-hidden relative min-h-[300px]">
+                                    <img src="https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?auto=format&fit=crop&q=80&w=1500" 
+                                         class="w-full h-full object-cover opacity-20 group-hover:opacity-40 transition-opacity duration-1000" 
+                                         alt="Cybersecurity Node Visualization">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                                </div>
+                                <div class="mt-6 bash-font text-[10px] text-gray-600 flex justify-between uppercase tracking-widest">
+                                    <span>Target: 192.168.x.x</span>
+                                    <span>[VULNERABILITY_SCAN]</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="skills" class="mb-72 reveal">
+                <div class="bash-font mb-16 text-gray-600 text-xs uppercase tracking-widest">> netstat -an | grep LISTEN</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div onclick="openSkillModal('pentesting')" class="border border-white/10 p-10 hover:bg-white hover:text-black transition-all group cursor-pointer relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-2 opacity-5 text-[8px] bash-font">SEC_01</div>
+                        <h3 class="font-bold mb-8 text-base tracking-widest uppercase">├── Pentesting</h3>
+                        <p class="bash-font text-[9px] opacity-40 group-hover:opacity-100 uppercase tracking-[0.2em]">WEB / NETWORK / API / APP</p>
+                    </div>
+                    <div onclick="openSkillModal('crypto')" class="border border-white/10 p-10 hover:bg-white hover:text-black transition-all group cursor-pointer relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-2 opacity-5 text-[8px] bash-font">SEC_02</div>
+                        <h3 class="font-bold mb-8 text-base tracking-widest uppercase">├── Crypto</h3>
+                        <p class="bash-font text-[9px] opacity-40 group-hover:opacity-100 uppercase tracking-[0.2em]">AES-256 / RSA / HASHING</p>
+                    </div>
+                    <div onclick="openSkillModal('forensics')" class="border border-white/10 p-10 hover:bg-white hover:text-black transition-all group cursor-pointer relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-2 opacity-5 text-[8px] bash-font">SEC_03</div>
+                        <h3 class="font-bold mb-8 text-base tracking-widest uppercase">├── Forensics</h3>
+                        <p class="bash-font text-[9px] opacity-40 group-hover:opacity-100 uppercase tracking-[0.2em]">MALWARE / RECOVERY / LOGS</p>
+                    </div>
+                    <div onclick="openSkillModal('audit')" class="border border-white/10 p-10 hover:bg-white hover:text-black transition-all group cursor-pointer relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-2 opacity-5 text-[8px] bash-font">SEC_04</div>
+                        <h3 class="font-bold mb-8 text-base tracking-widest uppercase">└── Auditing</h3>
+                        <p class="bash-font text-[9px] opacity-40 group-hover:opacity-100 uppercase tracking-[0.2em]">ISO-27001 / GDPR / HIPAA</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="projects" class="mb-72 reveal">
+                <div class="bash-font mb-16 text-gray-600 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+                    <span class="text-xs uppercase tracking-widest">> ls -laR /root/tools/exploits --permissions</span>
+                    <div class="flex gap-8">
+                        <button id="prevProject" class="project-nav bash-font text-white text-sm md:text-base disabled:opacity-20 hover:text-gray-400 transition-all uppercase tracking-widest">
+                            [ < PREV_TOOL ]
+                        </button>
+                        <button id="nextProject" class="project-nav bash-font text-white text-sm md:text-base disabled:opacity-20 hover:text-gray-400 transition-all uppercase tracking-widest">
+                            [ NEXT_TOOL > ]
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="projects-carousel" class="flex overflow-hidden relative border border-white/10 bg-white/[0.005]">
+                    <div id="projects-container" class="flex transition-transform duration-700 ease-in-out w-full">
+                        
+                        <div class="project-item flex-shrink-0 w-full grid lg:grid-cols-2 gap-12 p-10 md:p-20">
+                            <div class="border border-white/10 p-10 hover:bg-white/5 transition-all group relative overflow-hidden">
+                                <div class="bash-font text-[9px] text-gray-600 mb-6 uppercase tracking-[0.3em]">ACCESS: ROOT // ID: 0x991</div>
+                                <h3 class="text-2xl md:text-4xl font-bold uppercase mb-8 tracking-tighter">Threat_Hunter_Bot</h3>
+                                <div class="bash-font text-xs md:text-sm text-gray-500 mb-10 space-y-6 leading-relaxed">
+                                    <p>> Crawler autónomo para detección de credenciales filtradas en Dark Web.</p>
+                                    <p>> Análisis de patrones de ataque en tiempo real usando ML.</p>
+                                </div>
+                                <div class="text-right bash-font text-[10px] font-bold underline cursor-pointer hover:text-white transition-colors uppercase tracking-widest">[ VER_REPORTE ]</div>
+                            </div>
+                            <div class="border border-white/10 p-10 hover:bg-white/5 transition-all group relative overflow-hidden">
+                                <div class="bash-font text-[9px] text-gray-600 mb-6 uppercase tracking-[0.3em]">ACCESS: RESTRICTED // ID: 0x992</div>
+                                <h3 class="text-2xl md:text-4xl font-bold uppercase mb-8 tracking-tighter">Vault_Keeper_CLI</h3>
+                                <div class="bash-font text-xs md:text-sm text-gray-500 mb-10 space-y-6 leading-relaxed">
+                                    <p>> Gestor de secretos y llaves API con encriptación militar (AES-GCM).</p>
+                                    <p>> Rotación automática de credenciales para servidores cloud.</p>
+                                </div>
+                                <div class="text-right bash-font text-[10px] font-bold underline cursor-pointer hover:text-white transition-colors uppercase tracking-widest">[ DESCARGAR_BIN ]</div>
+                            </div>
+                        </div>
+
+                        <div class="project-item flex-shrink-0 w-full grid lg:grid-cols-2 gap-12 p-10 md:p-20">
+                            <div class="border border-white/10 p-10 hover:bg-white/5 transition-all group relative overflow-hidden">
+                                <div class="bash-font text-[9px] text-gray-600 mb-6 uppercase tracking-[0.3em]">ACCESS: ROOT // ID: 0x993</div>
+                                <h3 class="text-2xl md:text-4xl font-bold uppercase mb-8 tracking-tighter">Zero_Day_Scanner</h3>
+                                <div class="bash-font text-xs md:text-sm text-gray-500 mb-10 space-y-6 leading-relaxed">
+                                    <p>> Framework de fuzzing para encontrar vulnerabilidades de día cero.</p>
+                                    <p>> Inyección automática de payloads en protocolos IoT.</p>
+                                </div>
+                                <div class="text-right bash-font text-[10px] font-bold underline cursor-pointer hover:text-white transition-colors uppercase tracking-widest">[ DOC_TECNICA ]</div>
+                            </div>
+                            <div class="border border-white/10 p-10 hover:bg-white/5 transition-all group relative overflow-hidden">
+                                <div class="bash-font text-[9px] text-gray-600 mb-6 uppercase tracking-[0.3em]">ACCESS: CONFIDENTIAL // ID: 0x994</div>
+                                <h3 class="text-2xl md:text-4xl font-bold uppercase mb-8 tracking-tighter">SIEM_Integrator_Pro</h3>
+                                <div class="bash-font text-xs md:text-sm text-gray-500 mb-10 space-y-6 leading-relaxed">
+                                    <p>> Orquestador de logs centralizado para respuesta a incidentes.</p>
+                                    <p>> Correlación de eventos de seguridad multi-plataforma.</p>
+                                </div>
+                                <div class="text-right bash-font text-[10px] font-bold underline cursor-pointer hover:text-white transition-colors uppercase tracking-widest">[ ACCESO_BETA ]</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section id="blog" class="mb-72 reveal">
+                <div class="bash-font mb-16 text-gray-600 text-xs uppercase tracking-widest">> tail -n 10 /var/log/auth.log --view-incidents</div>
+                <div class="border border-white/10 bg-white/[0.01] p-10 md:p-24 relative overflow-hidden">
+                    <div class="grid lg:grid-cols-3 gap-20">
+                        <div class="lg:col-span-2 space-y-24">
+                            <article class="group">
+                                <div class="bash-font text-[9px] text-gray-600 mb-4 uppercase tracking-[0.5em]">DATE: 2026.02.01 // INCIDENT_ID: 0xDEAD</div>
+                                <h4 class="text-2xl md:text-4xl font-bold uppercase underline decoration-1 underline-offset-8 decoration-white/20 mb-6 group-hover:text-gray-300 transition-colors">Ingeniería Inversa de Ransomware Moderno</h4>
+                                <p class="bash-font text-xs md:text-sm text-gray-500 leading-relaxed max-w-3xl mb-12 text-justify">Desmontando las nuevas variantes de cifrado utilizadas por grupos APT y cómo generar descriptadores mediante análisis de memoria volátil.</p>
+                                
+                                <button onclick="openFullBlog('ransomware')" class="bash-font text-[9px] font-bold text-white border border-white px-8 py-4 hover:bg-white hover:text-black transition-all uppercase tracking-[0.4em]">
+                                    [ LEER_INFORME_FORENSE ]
+                                </button>
+                            </article>
+                            
+                            <article class="group">
+                                <div class="bash-font text-[9px] text-gray-600 mb-4 uppercase tracking-[0.5em]">DATE: 2026.01.28 // INCIDENT_ID: 0xBEEF</div>
+                                <h4 class="text-2xl md:text-4xl font-bold uppercase underline decoration-1 underline-offset-8 decoration-white/20 mb-6 group-hover:text-gray-300 transition-colors">La Muerte de las Contraseñas: Passkeys</h4>
+                                <p class="bash-font text-xs md:text-sm text-gray-500 leading-relaxed max-w-3xl mb-12 text-justify">Análisis de la transición hacia la autenticación biométrica y criptográfica en infraestructuras corporativas. ¿Es realmente el fin del phishing?</p>
+                                
+                                <button onclick="openFullBlog('passkeys')" class="bash-font text-[9px] font-bold text-white border border-white px-8 py-4 hover:bg-white hover:text-black transition-all uppercase tracking-[0.4em]">
+                                    [ LEER_ANALISIS ]
+                                </button>
+                            </article>
+                        </div>
+                        
+                        <div class="border-l border-white/10 pl-14 hidden lg:block">
+                            <h5 class="bash-font text-[10px] font-bold mb-12 uppercase tracking-[0.3em] text-white"># CVE_DATABASE_LATEST</h5>
+                            <ul class="bash-font text-[10px] space-y-10 text-gray-600 uppercase tracking-widest">
+                                <li class="hover:text-white transition-colors cursor-pointer flex items-center">
+                                    <span class="mr-4 opacity-30">├──</span> CVE-2026-9283: Kernel Overflow
+                                </li>
+                                <li class="hover:text-white transition-colors cursor-pointer flex items-center">
+                                    <span class="mr-4 opacity-30">├──</span> Whitepaper: SQL Injection v5
+                                </li>
+                                <li class="hover:text-white transition-colors cursor-pointer flex items-center">
+                                    <span class="mr-4 opacity-30">├──</span> Script: XSS_Scanner.py
+                                </li>
+                                <li class="hover:text-white transition-colors cursor-pointer flex items-center">
+                                    <span class="mr-4 opacity-30">├──</span> Manual: Social Engineering
+                                </li>
+                                <li class="hover:text-white transition-colors cursor-pointer flex items-center">
+                                    <span class="mr-4 opacity-30">└──</span> Report: WiFi Handshake
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="contact" class="mb-24 min-h-[70vh] flex flex-col justify-center border border-white/10 p-12 md:p-24 relative overflow-hidden reveal">
+                
+                <div id="contact-status" class="hidden absolute inset-0 z-50 bg-black flex flex-col items-center justify-center bash-font text-center p-10">
+                    <p id="status-message" class="text-xl md:text-3xl animate-pulse text-white font-bold mb-12 uppercase tracking-tighter"></p>
+                    <button onclick="resetForm()" class="mt-8 border border-white px-12 py-5 text-[10px] md:text-xs hover:bg-white hover:text-black transition-all uppercase tracking-[0.3em]">
+                        [ REINICIAR_CANAL_SEGURO ]
+                    </button>
+                </div>
+
+                <div class="bash-font mb-20 text-center text-gray-700 uppercase tracking-[0.8em] text-[10px] md:text-xs font-bold">
+                    -- INITIATE PGP ENCRYPTED TRANSMISSION --
+                </div>
+                
+                <form id="contact-form" action="https://formspree.io/f/mgoavjgr" method="POST" class="grid lg:grid-cols-2 gap-24 max-w-7xl mx-auto w-full relative z-10">
+                    <div class="space-y-20">
+                        <div class="border-b border-white/20 pb-5">
+                            <label class="bash-font text-[9px] block opacity-40 uppercase tracking-widest mb-3 font-bold">AGENT_ID (NOMBRE):</label>
+                            <input type="text" name="name" required placeholder="Identificación..." class="w-full bg-transparent py-4 focus:outline-none bash-font text-base md:text-xl text-white placeholder:text-gray-800">
+                        </div>
+                        <div class="border-b border-white/20 pb-5">
+                            <label class="bash-font text-[9px] block opacity-40 uppercase tracking-widest mb-3 font-bold">SECURE_MAIL (CORREO):</label>
+                            <input type="email" name="email" required placeholder="usuario@protonmail.com" class="w-full bg-transparent py-4 focus:outline-none bash-font text-base md:text-xl text-white placeholder:text-gray-800">
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="bash-font text-[9px] block opacity-40 uppercase tracking-widest mb-5 font-bold">INTELLIGENCE_DATA (MENSAJE):</label>
+                        <textarea name="message" required class="flex-1 bg-white/[0.015] border border-white/10 p-10 focus:border-white outline-none bash-font text-xs md:text-sm text-white placeholder:text-gray-800" placeholder="Reporte de vulnerabilidad o solicitud de auditoría..."></textarea>
+                        
+                        <button type="submit" id="submit-btn" class="mt-14 bg-white text-black py-8 font-bold bash-font text-xs md:text-sm hover:invert transition-all uppercase tracking-[0.6em]">
+                            SEND_PACKET::EXECUTE
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <footer class="py-24 flex flex-col md:flex-row justify-between items-center border-t border-white/5 opacity-20 bash-font text-[10px] tracking-[1.1em] gap-10 uppercase font-bold">
+                <span>NODE: DARK_SECTOR_01</span>
+                <span class="text-center">DARK_STUDIO // DIV. TECH_COMPANY // 2026</span>
+                <span>SEC: 4096-BIT-RSA</span>
+            </footer>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

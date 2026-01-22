@@ -1,0 +1,418 @@
+/**
+ * DARK STUDIO // CORE_STYLESHEET_V1.1.5_FINAL
+ * --------------------------------------------------
+ * Architecture: High-Density Terminal / Monochromatic
+ * Features: CRT Emulation, Scroll-Triggered Reveals, Matrix Background, Theme Toggling, 3D Support
+ * --------------------------------------------------
+ */
+
+/* 1. FUENTES Y VARIABLES DE ENTORNO TÉCNICO */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap');
+
+:root {
+    /* TEMA OSCURO (Por defecto) */
+    --bg-color: #000000;
+    --fg-color: #ffffff;
+    --text-muted: #6b7280;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --accent-glow: rgba(255, 255, 255, 0.05);
+    --matrix-opacity: 0.6;
+    --scanline-opacity: 0.9;
+    
+    /* Escala base */
+    font-size: 13px; 
+    --transition-speed: 1.2s;
+    --transition-curve: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* TEMA CLARO (Activado por clase .light-mode) */
+body.light-mode {
+    --bg-color: #ffffff;
+    --fg-color: #000000;
+    --text-muted: #374151;
+    --border-color: rgba(0, 0, 0, 0.1);
+    --accent-glow: rgba(0, 0, 0, 0.05);
+    --matrix-opacity: 0.15;
+    --scanline-opacity: 0.3;
+}
+
+/* 2. RESET Y COMPORTAMIENTO GLOBAL */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    cursor: crosshair;
+}
+
+html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-color);
+    scrollbar-width: thin;
+    scrollbar-color: #222 var(--bg-color);
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--fg-color);
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Transición suave al cambiar de tema */
+    transition: background-color 0.5s ease, color 0.5s ease;
+    
+    /* AJUSTE TIPOGRÁFICO "MÁS MONO": Añadido ligero espaciado */
+    letter-spacing: 0.03em;
+}
+
+.bash-font {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* Ajustes específicos para invertir colores de Tailwind en modo claro */
+body.light-mode .text-white {
+    color: #000000 !important;
+}
+
+body.light-mode .text-gray-500, 
+body.light-mode .text-gray-600 {
+    color: var(--text-muted) !important;
+}
+
+body.light-mode .border-white {
+    border-color: #000000 !important;
+}
+
+body.light-mode .border-white\/10, 
+body.light-mode .border-white\/20, 
+body.light-mode .border-white\/5 {
+    border-color: var(--border-color) !important;
+}
+
+body.light-mode .bg-white {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+} 
+
+body.light-mode .hover\:text-white:hover {
+    color: #000000 !important;
+}
+
+
+/* 3. CAPAS DE FONDO: MATRIX */
+#matrix-background {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--matrix-opacity);
+    mask-image: linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 50%);
+    -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 50%);
+    transition: opacity 0.5s ease;
+}
+
+/* 4. ANIMACIONES */
+.reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: 
+        opacity var(--transition-speed) var(--transition-curve),
+        transform var(--transition-speed) var(--transition-curve),
+        filter var(--transition-speed) var(--transition-curve);
+    filter: blur(8px);
+    will-change: transform, opacity, filter;
+}
+
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+}
+
+/* 5. PRELOADER Y ARTE ASCII */
+#preloader {
+    background: #000000; 
+    color: #ffffff;
+}
+
+#ascii-container {
+    font-family: monospace, 'Courier New', Courier; 
+    font-weight: bold;
+    font-size: clamp(10px, 2vw, 16px);
+    line-height: 1.1;
+    white-space: pre;
+    z-index: 10;
+    color: #ffffff;
+    text-align: center;
+    user-select: none;
+    max-width: 90vw;
+    overflow-x: hidden;
+    /* Aseguramos que el espaciado extra también se aplique aquí */
+    letter-spacing: 0.03em;
+}
+
+/* 6. EFECTOS CRT */
+.scanline {
+    width: 100%;
+    height: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: linear-gradient(
+        rgba(255, 255, 255, 0) 50%,
+        rgba(255, 255, 255, 0.006) 50%
+    );
+    background-size: 100% 3px;
+    z-index: 4500;
+    pointer-events: none;
+    opacity: var(--scanline-opacity);
+    animation: scanlineScroll 12s linear infinite;
+    transition: opacity 0.5s ease;
+}
+
+body.light-mode .scanline {
+    background: linear-gradient(
+        rgba(0, 0, 0, 0) 50%,
+        rgba(0, 0, 0, 0.02) 50%
+    );
+}
+
+@keyframes scanlineScroll {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 100%; }
+}
+
+/* 7. NAVEGACIÓN Y BOTONES */
+nav a, .theme-toggle-btn {
+    position: relative;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+nav a:hover, .theme-toggle-btn:hover {
+    color: var(--fg-color) !important;
+    opacity: 1 !important;
+    background-color: var(--accent-glow);
+}
+
+body.light-mode nav a:hover, body.light-mode .theme-toggle-btn:hover {
+    background-color: rgba(0,0,0,0.1);
+}
+
+/* 8. CURSOR DE ESCRITURA */
+.typing-effect {
+    border-right: 4px solid var(--fg-color);
+    animation: blinkCursor 0.75s steps(2, start) infinite;
+}
+
+@keyframes blinkCursor {
+    from, to { border-color: transparent; }
+    50% { border-color: var(--fg-color); }
+}
+
+/* 9. SUB-PÁGINAS */
+#blog-view {
+    animation: slideUpIn 0.9s var(--transition-curve);
+    background: var(--bg-color);
+}
+
+body:not(.light-mode) #blog-view {
+     background: radial-gradient(circle at center, #0a0a0a 0%, #000 100%);
+}
+
+@keyframes slideUpIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(100px); 
+        filter: brightness(2) blur(15px);
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+        filter: brightness(1) blur(0);
+    }
+}
+
+#blog-content-detailed p {
+    position: relative;
+    padding-left: 2.5rem;
+    margin-bottom: 3rem;
+    border-left: 1px solid var(--border-color);
+    transition: border-color 0.4s ease;
+}
+
+#blog-content-detailed p:hover {
+    border-left-color: var(--dim-color);
+}
+
+#blog-content-detailed p::before {
+    content: "LOG_DATA >>";
+    position: absolute;
+    left: 0;
+    font-size: 9px;
+    letter-spacing: 1px;
+    opacity: 0.15;
+    font-weight: 700;
+}
+
+/* 10. COMPONENTES Y CARDS */
+section .border {
+    transition: transform 0.6s var(--transition-curve), 
+                border-color 0.6s var(--transition-curve),
+                box-shadow 0.6s var(--transition-curve),
+                background-color 0.6s var(--transition-curve);
+}
+
+section .group:hover .border {
+    border-color: var(--fg-color);
+    transform: scale(1.01);
+    background-color: var(--accent-glow);
+    box-shadow: 0 0 50px var(--accent-glow);
+}
+
+/* 11. CARRUSEL */
+#projects-carousel {
+    mask-image: linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%);
+}
+
+#projects-container {
+    display: flex;
+    will-change: transform;
+    transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* 12. FORMULARIOS */
+input, textarea {
+    border: none !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    transition: all 0.4s var(--transition-curve);
+    color: var(--fg-color) !important;
+}
+
+input::placeholder, textarea::placeholder {
+    color: var(--text-muted) !important;
+}
+
+input:focus, textarea:focus {
+    border-bottom-color: var(--fg-color) !important;
+    background: var(--accent-glow) !important;
+    padding-left: 10px;
+    outline: none;
+}
+
+button[type="submit"] {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--fg-color) !important;
+    color: var(--bg-color) !important;
+}
+
+button[type="submit"]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(125, 125, 125, 0.4),
+        transparent
+    );
+    transition: left 0.5s ease;
+}
+
+button[type="submit"]:hover::after {
+    left: 100%;
+}
+
+/* 13. ESTADO Y MODALES */
+#contact-status, #skill-modal > div {
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid var(--border-color);
+    z-index: 100;
+    background-color: rgba(0,0,0,0.9);
+}
+
+body.light-mode #contact-status, 
+body.light-mode #skill-modal > div {
+    background-color: rgba(255,255,255,0.95);
+    color: #000000;
+}
+
+/* 14. RESPONSIVE */
+@media (max-width: 1024px) {
+    :root { font-size: 12px; }
+}
+
+@media (max-width: 768px) {
+    header h1 {
+        font-size: 4rem !important;
+        line-height: 0.9;
+    }
+    #earth-container {
+        display: none; 
+    }
+}
+
+/* 15. UTILIDADES */
+.grayscale {
+    filter: grayscale(1) contrast(1.2) brightness(0.7);
+    transition: filter 1s ease, transform 1s ease, brightness 1s ease;
+}
+
+body.light-mode .grayscale {
+    filter: grayscale(1) contrast(1) brightness(1.1);
+}
+
+.grayscale:hover {
+    filter: grayscale(0) contrast(1) brightness(1);
+    transform: scale(1.02);
+}
+
+/* Contenedor Tierra 3D */
+#earth-container {
+    position: relative;
+    overflow: hidden;
+}
+
+#earth-container canvas {
+    outline: none;
+}
+
+/* 16. SCROLLBAR */
+::-webkit-scrollbar {
+    width: 3px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-color);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #333;
+    border-radius: 10px;
+}
+
+body.light-mode ::-webkit-scrollbar-thumb {
+    background: #ccc;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--fg-color);
+}
+
+/* 17. SELECCIÓN DE TEXTO */
+::selection {
+    background: var(--fg-color);
+    color: var(--bg-color);
+}
